@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bouncing Screensaver</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background-color: #09090b;
+      font-family: monospace;
+    }
+    #bouncer {
+      position: absolute;
+      padding: 15px 30px;
+      font-size: 2rem;
+      font-weight: bold;
+      border: 3px solid currentColor;
+      border-radius: 12px;
+      user-select: none;
+      cursor: pointer;
+    }
+    #corner-hits {
+      position: fixed;
+      bottom: 15px;
+      right: 20px;
+      color: #52525b;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div id="bouncer">404</div>
+  <div id="corner-hits">Corner Hits: 0</div>
+
+  <script>
+    const box = document.getElementById('bouncer');
+    const scoreDisplay = document.getElementById('corner-hits');
+    const colors = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#a855f7', '#ec4899'];
+    
+    let x = 100, y = 100;
+    let dx = 3, dy = 3;
+    let cornerHits = 0;
+
+    function changeColor() {
+      const randomColor = colors[Math.floor(Math.random() * colors.length)];
+      box.style.color = randomColor;
+    }
+
+    function animate() {
+      const maxX = window.innerWidth - box.offsetWidth;
+      const maxY = window.innerHeight - box.offsetHeight;
+
+      x += dx;
+      y += dy;
+
+      let hitX = false;
+      let hitY = false;
+
+      if (x <= 0 || x >= maxX) {
+        dx = -dx;
+        x = Math.max(0, Math.min(x, maxX));
+        hitX = true;
+      }
+      if (y <= 0 || y >= maxY) {
+        dy = -dy;
+        y = Math.max(0, Math.min(y, maxY));
+        hitY = true;
+      }
+
+      if (hitX || hitY) changeColor();
+      if (hitX && hitY) {
+        cornerHits++;
+        scoreDisplay.textContent = `Corner Hits: ${cornerHits}`;
+      }
+
+      box.style.left = x + 'px';
+      box.style.top = y + 'px';
+
+      requestAnimationFrame(animate);
+    }
+
+    // Clicking the box boosts its speed!
+    box.addEventListener('click', () => {
+      dx *= 1.25;
+      dy *= 1.25;
+      changeColor();
+    });
+
+    changeColor();
+    animate();
+  </script>
+</body>
+</html>
