@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cloning Chaos</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background-color: #09090b;
+      font-family: monospace;
+      user-select: none;
+    }
+    .bouncer {
+      position: absolute;
+      padding: 10px 22px;
+      font-size: 1.5rem;
+      font-weight: bold;
+      border: 2px solid currentColor;
+      border-radius: 10px;
+      pointer-events: none;
+    }
+    #hud {
+      position: fixed;
+      bottom: 15px;
+      right: 20px;
+      color: #a1a1aa;
+      font-size: 0.95rem;
+      background: rgba(9, 9, 11, 0.8);
+      padding: 8px 14px;
+      border-radius: 8px;
+      z-index: 9999;
+    }
+    button {
+      background: #27272a;
+      color: #e4e4e7;
+      border: 1px solid #3f3f46;
+      padding: 4px 10px;
+      margin-left: 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-family: monospace;
+    }
+    button:hover {
+      background: #3f3f46;
+    }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    Clones: <span id="count">1</span>
+    <button id="reset">Reset</button>
+  </div>
+
+  <script>
+    const colors = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#a855f7', '#ec4899'];
+    const countDisplay = document.getElementById('count');
+    const resetBtn = document.getElementById('reset');
+    const MAX_CLONES = 250; // Safety cap so your browser tab doesn't freeze!
+    let bouncers = [];
+
+    function randomColor() {
+      return colors[Math.floor(Math.random() * colors.length)];
+    }
+
+    function spawnBouncer(x, y) {
+      if (bouncers.length >= MAX_CLONES) return;
+
+      const el = document.createElement('div');
+      el.className = 'bouncer';
+      el.textContent = '404';
+      el.style.color = randomColor();
+      document.body.appendChild(el);
+
+      // Random speed and angle for each clone
+      const speed = 2.5 + Math.random() * 3.5;
+      const angle = Math.random() * Math.PI * 2;
+
+      bouncers.push({
+        el,
+        x,
+        y,
+        dx: Math.cos(angle) * speed,
+        dy: Math.sin(angle) * speed
+      });
+
+      countDisplay.textContent = bouncers.length;
+    }
+
+    function animate() {
+      for (let i = 0; i < bouncers.length; i++) {
+        const b = bouncers[i];
+        const maxX = window.innerWidth - b.el.offsetWidth;
+        const maxY = window.innerHeight - b.el.offsetHeight;
+
+        b.x += b.dx;
+        b.y += b.dy;
+
+        let bounced = false;
+
+        if (b.x <= 0 || b.x >= maxX) {
+          b.dx = -b.dx;
+          b.x = Math.max(0, Math.min(b.x, maxX));
+          bounced = true;
+        }
+        if (b.y <= 0 || b.y >= maxY) {
+          b.dy = -b.dy;
+          b.y = Math.max(0, Math.min(b.y, maxY));
+          bounced = true;
+        }
+
+        if (bounced) {
+          b.el.style.color = randomColor();
+          spawnBouncer(b.x, b.y);
+        }
+
+        b.el.style.left = b.x + 'px';
+        b.el.style.top = b.y + 'px';
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // Click anywhere to spawn extra chaos
+    window.addEventListener('click', (e) => {
+      if (e.target === resetBtn) return;
+      spawnBouncer(e.clientX, e.clientY);
+    });
+
+    // Reset back to 1
+    resetBtn.addEventListener('click', () => {
+      bouncers.forEach(b => b.el.remove());
+      bouncers = [];
+      spawnBouncer(window.innerWidth / 2, window.innerHeight / 2);
+    });
+
+    // Start with the first box in the center
+    spawnBouncer(window.innerWidth / 2, window.innerHeight / 2);
+    animate();
+  </script>
+</body>
+</html>
